@@ -1,0 +1,8 @@
+pillow==13.0.0
+numpy==2.6.0
+pandas==3.1.2
+matplotlib==3.11.2
+scikit-learn==1.10.0
+jupyterlab==4.7.0
+nbconvert==7.18.0
+ipykernel==7.4.0
