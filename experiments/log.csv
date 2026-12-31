@@ -1,1 +1,7 @@
 run_id,date,status,model,strategy,seed,epochs,batch_size,lr,val_macro_f1,val_accuracy,notes
+baseline_majority,2026-12-31,ok,majority,baseline,42,,,,0.0264,0.1701,
+baseline_hsv_logreg,2026-12-31,ok,hsv_logreg,baseline,42,,,,0.4258,0.4816,
+resnet18_frozen_s42_1231-134610,2026-12-31,ok,resnet18,frozen,42,10,64,0.001,0.8881,0.8866,mixed_precision best_epoch=9
+resnet18_finetune_s42_1231-134828,2026-12-31,ok,resnet18,finetune,42,12,64,0.001,0.9273,0.9244,mixed_precision backbone_lr=0.0001 best_epoch=8
+resnet18_frozen_s42_1231-140602,2026-12-31,ok,resnet18,frozen,42,10,64,0.001,0.8881,0.8866,best_epoch=9
+resnet18_finetune_s42_1231-140825,2026-12-31,ok,resnet18,finetune,42,12,64,0.001,0.9208,0.9184,backbone_lr=0.0001 best_epoch=9
