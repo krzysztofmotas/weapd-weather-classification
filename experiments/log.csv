@@ -5,3 +5,9 @@ resnet18_frozen_s42_1231-134610,2026-12-31,ok,resnet18,frozen,42,10,64,0.001,0.8
 resnet18_finetune_s42_1231-134828,2026-12-31,ok,resnet18,finetune,42,12,64,0.001,0.9273,0.9244,mixed_precision backbone_lr=0.0001 best_epoch=8
 resnet18_frozen_s42_1231-140602,2026-12-31,ok,resnet18,frozen,42,10,64,0.001,0.8881,0.8866,best_epoch=9
 resnet18_finetune_s42_1231-140825,2026-12-31,ok,resnet18,finetune,42,12,64,0.001,0.9208,0.9184,backbone_lr=0.0001 best_epoch=9
+resnet18_finetune_s42_1231-141329,2026-12-31,ok,resnet18,finetune,42,12,64,0.001,0.9296,0.9254,label_smoothing=0.1 backbone_lr=0.0001 best_epoch=11
+resnet18_finetune_s42_1231-141626,2026-12-31,ok,resnet18,finetune,42,12,64,0.001,0.9354,0.9323,strong_augmentation backbone_lr=0.0001 best_epoch=11
+resnet18_finetune_s42_1231-141925,2026-12-31,ok,resnet18,finetune,42,12,64,0.01,0.9210,0.9164,optimizer=sgd backbone_lr=0.001 best_epoch=12
+resnet18_finetune_s42_1231-142244,2026-12-31,ok,resnet18,finetune,42,12,64,0.001,0.9301,0.9254,label_smoothing=0.1 strong_augmentation backbone_lr=0.0001 best_epoch=7
+resnet18_finetune_s43_1231-142548,2026-12-31,ok,resnet18,finetune,43,12,64,0.001,0.9247,0.9214,backbone_lr=0.0001 best_epoch=9
+resnet18_finetune_s43_1231-142853,2026-12-31,ok,resnet18,finetune,43,12,64,0.001,0.9310,0.9254,strong_augmentation backbone_lr=0.0001 best_epoch=11
