@@ -25,14 +25,18 @@ def to_normalized_tensor():
     return [v2.ToImage(), v2.ToDtype(torch.float32, scale=True), v2.Normalize(MEAN, STD)]
 
 
-def train_transform():
+def train_transform(strong=False):
     # Bez zmiany odcienia: kolor odróżnia sandstorm od fogsmog.
-    return v2.Compose([
-        v2.RandomResizedCrop(IMAGE_SIZE, scale=(0.6, 1.0)),
+    jitter = 0.4 if strong else 0.2
+    steps = [
+        v2.RandomResizedCrop(IMAGE_SIZE, scale=(0.35 if strong else 0.6, 1.0)),
         v2.RandomHorizontalFlip(),
-        v2.ColorJitter(brightness=0.2, contrast=0.2),
+        v2.ColorJitter(brightness=jitter, contrast=jitter),
         *to_normalized_tensor(),
-    ])
+    ]
+    if strong:
+        steps.append(v2.RandomErasing(p=0.25))
+    return v2.Compose(steps)
 
 
 def eval_transform():

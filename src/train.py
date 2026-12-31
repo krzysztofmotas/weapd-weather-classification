@@ -26,6 +26,9 @@ def parse_args():
     parser.add_argument("--lr", type=float, default=1e-3, help="learning rate nowej warstwy")
     parser.add_argument("--backbone-lr", type=float, default=1e-4, help="tylko dla finetune")
     parser.add_argument("--weight-decay", type=float, default=1e-4)
+    parser.add_argument("--optimizer", default="adamw", choices=["adamw", "sgd"], help="sgd używa StepLR")
+    parser.add_argument("--label-smoothing", type=float, default=0.0)
+    parser.add_argument("--strong-augmentation", action="store_true")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--data", type=Path, default=DATA)
@@ -45,7 +48,7 @@ def set_seed(seed):
 
 def make_loaders(args):
     table, classes = load_split(args.split)
-    train_set = WeatherDataset(table[table["split"] == "train"], classes, train_transform(), args.data)
+    train_set = WeatherDataset(table[table["split"] == "train"], classes, train_transform(args.strong_augmentation), args.data)
     val_set = WeatherDataset(table[table["split"] == "val"], classes, eval_transform(), args.data)
     options = {
         "batch_size": args.batch_size,
@@ -71,7 +74,28 @@ def make_optimizer(model, head, args):
             {"params": backbone, "lr": args.backbone_lr},
             {"params": head_parameters, "lr": args.lr},
         ]
+    if args.optimizer == "sgd":
+        return torch.optim.SGD(groups, momentum=0.9, weight_decay=args.weight_decay)
     return torch.optim.AdamW(groups, weight_decay=args.weight_decay)
+
+
+def make_scheduler(optimizer, args):
+    if args.optimizer == "sgd":
+        return torch.optim.lr_scheduler.StepLR(optimizer, step_size=7, gamma=0.1)
+    return torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=args.epochs)
+
+
+def describe_options(args):
+    options = []
+    if args.optimizer != "adamw":
+        options.append(f"optimizer={args.optimizer}")
+    if args.label_smoothing:
+        options.append(f"label_smoothing={args.label_smoothing}")
+    if args.strong_augmentation:
+        options.append("strong_augmentation")
+    if args.strategy == "finetune":
+        options.append(f"backbone_lr={args.backbone_lr}")
+    return " ".join(options)
 
 
 def train_epoch(model, head, loader, criterion, optimizer, device, frozen):
@@ -116,9 +140,10 @@ def train(args, run_id):
     model, head = build_model(args.model, len(classes))
     model.to(device)
 
-    criterion = nn.CrossEntropyLoss()
+    train_criterion = nn.CrossEntropyLoss(label_smoothing=args.label_smoothing)
+    val_criterion = nn.CrossEntropyLoss()
     optimizer = make_optimizer(model, head, args)
-    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=args.epochs)
+    scheduler = make_scheduler(optimizer, args)
 
     checkpoint_path = args.output / "models" / f"{run_id}.pt"
     history_path = args.output / "experiments" / f"{run_id}.csv"
@@ -129,9 +154,9 @@ def train(args, run_id):
     for epoch in range(1, args.epochs + 1):
         start = time.perf_counter()
         train_loss, train_metrics = train_epoch(
-            model, head, train_loader, criterion, optimizer, device, args.strategy == "frozen",
+            model, head, train_loader, train_criterion, optimizer, device, args.strategy == "frozen",
         )
-        val_loss, val_metrics = evaluate(model, val_loader, criterion, device)
+        val_loss, val_metrics = evaluate(model, val_loader, val_criterion, device)
         scheduler.step()
 
         history.append({
@@ -164,8 +189,7 @@ def main():
         "run_id": run_id, "model": args.model, "strategy": args.strategy, "seed": args.seed,
         "epochs": args.epochs, "batch_size": args.batch_size, "lr": args.lr,
     }
-    if args.strategy == "finetune":
-        args.notes = f"{args.notes} backbone_lr={args.backbone_lr}".strip()
+    args.notes = f"{args.notes} {describe_options(args)}".strip()
     try:
         best = train(args, run_id)
     except (Exception, KeyboardInterrupt) as error:
